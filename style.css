@@ -1,195 +1,41 @@
 
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    color: #222;
-    background: #fff;
-}
-
-.top {
-    height: 55px;
+.chart-toolbar {
     display: flex;
     align-items: center;
-    padding: 0 20px;
     gap: 12px;
-}
-
-.excel-icon {
-    background: #107c41;
-    color: white;
-    font-size: 22px;
-    font-weight: bold;
-    padding: 5px 10px;
-}
-
-.filename {
-    border: none;
-    font-size: 15px;
-    padding: 7px;
-}
-
-.saved {
-    color: #777;
-    font-size: 12px;
-}
-
-nav {
-    display: flex;
-    gap: 5px;
-    padding: 0 15px;
-    border-bottom: 1px solid #ddd;
-}
-
-nav button {
-    background: white;
-    border: none;
-    padding: 12px 15px;
-    cursor: pointer;
-}
-
-nav button:nth-child(2) {
-    border-bottom: 3px solid #107c41;
-}
-
-nav button:hover {
-    background: #eee;
-}
-
-.ribbon {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    min-height: 65px;
-    padding: 10px 15px;
+    padding: 12px 18px;
     background: #f8f8f8;
     border-bottom: 1px solid #ddd;
     flex-wrap: wrap;
 }
 
-.ribbon-group {
-    display: flex;
-    gap: 5px;
-    border-right: 1px solid #ccc;
-    padding-right: 15px;
+.chart-toolbar h3 {
+    font-size: 15px;
+    font-weight: 500;
+    margin: 0;
 }
 
-.ribbon button {
-    background: white;
-    border: 1px solid #ccc;
+.chart-toolbar select,
+.chart-toolbar button {
     padding: 8px 12px;
-    cursor: pointer;
-}
-
-.ribbon button:hover {
-    background: #e5f1e9;
-}
-
-.formula-bar {
-    height: 42px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 5px 12px;
-    border-bottom: 1px solid #ccc;
-}
-
-.formula-bar input {
-    height: 28px;
     border: 1px solid #ccc;
-    padding: 5px;
-}
-
-#cellName {
-    width: 65px;
-}
-
-#formulaBar {
-    flex: 1;
-}
-
-.formula-bar span {
-    font-style: italic;
-    color: #555;
-}
-
-main {
-    height: calc(100vh - 220px);
-}
-
-.sheet-container {
-    height: 100%;
-    overflow: auto;
-}
-
-table {
-    border-collapse: collapse;
-    table-layout: fixed;
-}
-
-th {
-    background: #f2f2f2;
-    border: 1px solid #d4d4d4;
-    min-width: 110px;
-    height: 25px;
-    font-weight: normal;
-    position: sticky;
-    top: 0;
-    z-index: 2;
-}
-
-th:first-child {
-    min-width: 45px;
-    width: 45px;
-    left: 0;
-    z-index: 3;
-}
-
-td {
-    border: 1px solid #d4d4d4;
-    height: 25px;
-    min-width: 110px;
-    padding: 0;
-}
-
-td input {
-    width: 100%;
-    height: 25px;
-    border: none;
-    outline: none;
-    padding: 3px 5px;
-    font-family: Arial, sans-serif;
-    font-size: 14px;
-    background: transparent;
-}
-
-td input:focus {
-    outline: 2px solid #107c41;
-    outline-offset: -2px;
-}
-
-footer {
-    height: 40px;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    padding: 0 15px;
-    background: #f8f8f8;
-    border-top: 1px solid #ddd;
-}
-
-footer button {
-    border: none;
-    background: transparent;
-    font-size: 22px;
+    background: white;
     cursor: pointer;
+    border-radius: 3px;
 }
 
-.sheet-tab {
-    padding: 10px 20px;
-    color: #107c41;
-    border-bottom: 3px solid #107c41;
+.chart-toolbar button {
+    background: #107c41;
+    color: white;
+    border-color: #107c41;
+}
+
+.chart-container {
+    width: 90%;
+    max-width: 750px;
+    height: 350px;
+    margin: 20px auto;
+    padding: 15px;
+    border: 1px solid #ddd;
+    background: white;
 }
