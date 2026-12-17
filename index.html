@@ -4,117 +4,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nova AI - Your Smart Assistant</title>
+    <title>Excel Spreadsheet</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <nav class="navbar">
-        <div class="logo">✦ NOVA AI</div>
+<header>
+    <div class="top">
+        <div class="excel-icon">X</div>
+        <span>Excel</span>
+        <input type="text" value="My Workbook" class="filename">
+        <span class="saved">Saved</span>
+    </div>
 
-        <div class="nav-links">
-            <a href="#home">Home</a>
-            <a href="#features">Features</a>
-            <a href="#chat">Chat</a>
-        </div>
-
-        <a href="#chat" class="nav-button">Try AI</a>
+    <nav>
+        <button>File</button>
+        <button>Home</button>
+        <button>Insert</button>
+        <button>Layout</button>
+        <button>Formulas</button>
+        <button>Data</button>
+        <button>Review</button>
+        <button>View</button>
     </nav>
+</header>
 
-    <section class="hero" id="home">
-        <div class="tag">✦ YOUR PERSONAL AI ASSISTANT</div>
+<section class="ribbon">
+    <div class="ribbon-group">
+        <button onclick="format('bold')"><b>B</b></button>
+        <button onclick="format('italic')"><i>I</i></button>
+        <button onclick="format('underline')"><u>U</u></button>
+    </div>
 
-        <h1>Meet your new<br><span>AI assistant.</span></h1>
+    <div class="ribbon-group">
+        <button onclick="format('left')">☰</button>
+        <button onclick="format('center')">☷</button>
+        <button onclick="format('right')">☰</button>
+    </div>
 
-        <p>
-            Ask questions, explore ideas, and get instant answers.
-            Your smart assistant is ready to help.
-        </p>
+    <div class="ribbon-group">
+        <button onclick="addRow()">Insert Row</button>
+        <button onclick="addColumn()">Insert Column</button>
+    </div>
 
-        <a href="#chat" class="main-button">Start Chatting →</a>
+    <div class="ribbon-group">
+        <button onclick="downloadCSV()">Export CSV</button>
+    </div>
+</section>
 
-        <div class="hero-icon">✦</div>
-    </section>
+<section class="formula-bar">
+    <input id="cellName" value="A1" readonly>
+    <span>fx</span>
+    <input id="formulaBar" placeholder="Enter value or formula">
+</section>
 
-    <section class="features" id="features">
-        <h2>What can Nova do?</h2>
-        <p class="section-description">
-            Your everyday assistant for anything.
-        </p>
+<main>
+    <div class="sheet-container">
+        <table id="spreadsheet"></table>
+    </div>
+</main>
 
-        <div class="feature-grid">
+<footer>
+    <button>＋</button>
+    <div class="sheet-tab">Sheet1</div>
+</footer>
 
-            <div class="feature-card">
-                <div class="feature-icon">💬</div>
-                <h3>Answer Questions</h3>
-                <p>Ask questions and get helpful responses.</p>
-            </div>
-
-            <div class="feature-card">
-                <div class="feature-icon">💡</div>
-                <h3>Generate Ideas</h3>
-                <p>Explore creative ideas for your projects.</p>
-            </div>
-
-            <div class="feature-card">
-                <div class="feature-icon">⚡</div>
-                <h3>Quick Assistance</h3>
-                <p>Get quick help whenever you need it.</p>
-            </div>
-
-        </div>
-    </section>
-
-    <section class="chat-section" id="chat">
-        <h2>Chat with Nova</h2>
-        <p class="section-description">
-            Start a conversation below.
-        </p>
-
-        <div class="chat-container">
-
-            <div class="chat-header">
-                <div class="status-dot"></div>
-
-                <div>
-                    <strong>Nova AI</strong>
-                    <small>Assistant is online</small>
-                </div>
-
-                <button id="clearButton">Clear Chat</button>
-            </div>
-
-            <div class="chat-messages" id="chatMessages">
-                <div class="message bot-message">
-                    Hello! 👋 I'm Nova. How can I help you today?
-                </div>
-            </div>
-
-            <div class="chat-input">
-                <input
-                    type="text"
-                    id="userInput"
-                    placeholder="Ask me anything..."
-                    autocomplete="off"
-                >
-
-                <button id="sendButton">Send ➤</button>
-            </div>
-
-            <div class="chat-note">
-                Press Enter to send your message.
-            </div>
-
-        </div>
-    </section>
-
-    <footer>
-        <h3>✦ NOVA AI</h3>
-        <p>Created with HTML, CSS and JavaScript.</p>
-        <p>© 2026 Nova AI. All rights reserved.</p>
-    </footer>
-
-    <script src="script.js"></script>
-
+<script src="script.js"></script>
 </body>
 </html>
