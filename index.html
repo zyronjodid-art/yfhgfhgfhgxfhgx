@@ -1,17 +1,84 @@
 
-<section class="chart-toolbar">
-    <h3>Insert Graph</h3>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel Graph Spreadsheet</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
 
-    <select id="chartType">
-        <option value="bar">Bar Graph</option>
-        <option value="line">Line Graph</option>
-        <option value="pie">Pie Chart</option>
-        <option value="doughnut">Doughnut Chart</option>
-    </select>
+<header>
+    <div class="brand">
+        <div class="excel-icon">X</div>
+        <div>
+            <strong>Excel Spreadsheet</strong>
+            <input id="fileName" value="My Workbook">
+        </div>
+    </div>
+    <div class="header-actions">
+        <button onclick="newWorkbook()">New</button>
+        <button onclick="downloadCSV()">Export CSV</button>
+    </div>
+</header>
 
-    <button onclick="createChart()">Create Graph</button>
+<nav>
+    <button class="active">Home</button>
+    <button onclick="document.getElementById('chartSection').scrollIntoView()">Insert Graph</button>
+    <button onclick="addRow()">Insert Row</button>
+    <button onclick="addColumn()">Insert Column</button>
+</nav>
+
+<section class="toolbar">
+    <button onclick="formatCell('bold')"><b>B</b></button>
+    <button onclick="formatCell('italic')"><i>I</i></button>
+    <button onclick="formatCell('underline')"><u>U</u></button>
+    <button onclick="formatCell('left')">Left</button>
+    <button onclick="formatCell('center')">Center</button>
+    <button onclick="formatCell('right')">Right</button>
+    <button onclick="formatCell('color')">Text Color</button>
 </section>
 
-<section class="chart-container">
-    <canvas id="myChart"></canvas>
+<section class="formula-bar">
+    <input id="cellName" value="A1" readonly>
+    <span>fx</span>
+    <input id="formulaBar" placeholder="Enter value or formula">
 </section>
+
+<main>
+    <div class="sheet-container">
+        <table id="spreadsheet"></table>
+    </div>
+</main>
+
+<section id="chartSection">
+    <div class="chart-header">
+        <h2>Charts & Graphs</h2>
+        <div class="chart-controls">
+            <select id="chartType">
+                <option value="bar">Bar Graph</option>
+                <option value="line">Line Graph</option>
+                <option value="pie">Pie Chart</option>
+                <option value="doughnut">Doughnut Chart</option>
+            </select>
+            <input id="labelRange" value="A2:A6" placeholder="Label range">
+            <input id="valueRange" value="B2:B6" placeholder="Value range">
+            <button onclick="createChart()">Create Graph</button>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <canvas id="myChart"></canvas>
+    </div>
+</section>
+
+<footer>
+    <div class="sheet-tab">Sheet1</div>
+    <span id="status">Ready</span>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
