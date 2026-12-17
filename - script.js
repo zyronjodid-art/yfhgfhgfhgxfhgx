@@ -2,119 +2,77 @@
 let rows = 50;
 let cols = 15;
 
-const savedData = localStorage.getItem("excelWorkbook");
-
-let data = savedData ? JSON.parse(savedData) : {
+let data = JSON.parse(localStorage.getItem("excelWorkbook")) || {
     A1: "Product",
-    B1: "Sales",
-    A2: "Apple",
-    B2: "100",
-    A3: "Banana",
-    B3: "200",
-    A4: "Mango",
-    B4: "300",
-    A5: "Orange",
-    B5: "150",
-    A6: "Grapes",
-    B6: "250"
+    B1: "Sales"
 };
 
 let selectedRow = 0;
 let selectedCol = 0;
 let myChart = null;
-let formatting = {};
 
 // Convert column number to Excel letters
-function colName(number) {
+function colName(n) {
     let name = "";
-
-    while (number >= 0) {
-        name = String.fromCharCode(number % 26 + 65) + name;
-        number = Math.floor(number / 26) - 1;
+    while (n >= 0) {
+        name = String.fromCharCode(n % 26 + 65) + name;
+        n = Math.floor(n / 26) - 1;
     }
-
     return name;
 }
 
-function cellKey(row, col) {
-    return colName(col) + (row + 1);
-}
-
-// Convert Excel column letters to number
 function colNumber(letters) {
     let result = 0;
-
     for (const letter of letters) {
         result = result * 26 + letter.charCodeAt(0) - 64;
     }
-
     return result - 1;
 }
 
-// Calculate cell values and formulas
-function calculate(row, col, visited = new Set()) {
-    const key = cellKey(row, col);
+function cellKey(r, c) {
+    return colName(c) + (r + 1);
+}
+
+// Calculate formulas
+function calculate(r, c, visited = new Set()) {
+    const key = cellKey(r, c);
     const raw = String(data[key] ?? "");
 
     if (!raw.startsWith("=")) {
-        if (raw.trim() !== "" && !isNaN(raw)) {
-            return Number(raw);
-        }
-
+        if (raw.trim() !== "" && !isNaN(raw)) return Number(raw);
         return raw;
     }
 
     if (visited.has(key)) return "#CYCLE!";
-
     visited.add(key);
 
     let formula = raw.slice(1).toUpperCase();
 
-    // SUM, AVERAGE, MIN and MAX
     formula = formula.replace(
         /(SUM|AVERAGE|MIN|MAX)\(([A-Z]+\d+):([A-Z]+\d+)\)/g,
         (match, operation, start, end) => {
             const a = start.match(/^([A-Z]+)(\d+)$/);
             const b = end.match(/^([A-Z]+)(\d+)$/);
 
-            const startCol = colNumber(a[1]);
-            const endCol = colNumber(b[1]);
-            const startRow = Number(a[2]) - 1;
-            const endRow = Number(b[2]) - 1;
+            const values = [];
 
-            let values = [];
-
-            for (let r = Math.min(startRow, endRow);
-                 r <= Math.max(startRow, endRow); r++) {
-
-                for (let c = Math.min(startCol, endCol);
-                     c <= Math.max(startCol, endCol); c++) {
-
+            for (let r = Math.min(+a[2], +b[2]) - 1;
+                 r <= Math.max(+a[2], +b[2]) - 1; r++) {
+                for (let c = Math.min(colNumber(a[1]), colNumber(b[1]));
+                     c <= Math.max(colNumber(a[1]), colNumber(b[1])); c++) {
                     const value = calculate(r, c, new Set(visited));
-
-                    if (typeof value === "number") {
-                        values.push(value);
-                    }
+                    if (typeof value === "number") values.push(value);
                 }
             }
 
             if (!values.length) return "0";
-
-            if (operation === "SUM") {
-                return values.reduce((a, b) => a + b, 0);
-            }
-
-            if (operation === "AVERAGE") {
-                return values.reduce((a, b) => a + b, 0) / values.length;
-            }
-
+            if (operation === "SUM") return values.reduce((a, b) => a + b, 0);
+            if (operation === "AVERAGE") return values.reduce((a, b) => a + b, 0) / values.length;
             if (operation === "MIN") return Math.min(...values);
-
             return Math.max(...values);
         }
     );
 
-    // Replace individual cell references
     formula = formula.replace(
         /\b([A-Z]+)(\d+)\b/g,
         (match, letters, number) => {
@@ -123,33 +81,26 @@ function calculate(row, col, visited = new Set()) {
                 colNumber(letters),
                 new Set(visited)
             );
-
             return typeof value === "number" ? value : 0;
         }
     );
 
-    // Allow basic mathematical expressions only
-    if (!/^[0-9+\-*/().\s]+$/.test(formula)) {
-        return "#ERROR!";
-    }
+    if (!/^[0-9+\-*/().\s]+$/.test(formula)) return "#ERROR!";
 
     try {
-        const result = Function(
-            '"use strict"; return (' + formula + ')'
-        )();
-
+        const result = Function('"use strict";return (' + formula + ')')();
         return Number.isFinite(result) ? result : "#ERROR!";
     } catch {
         return "#ERROR!";
     }
 }
 
-// Save workbook in browser
+// Save data
 function saveData() {
     localStorage.setItem("excelWorkbook", JSON.stringify(data));
 }
 
-// Draw spreadsheet
+// Display spreadsheet
 function renderSheet() {
     const table = document.getElementById("spreadsheet");
 
@@ -180,7 +131,7 @@ function renderSheet() {
                         data-row="${r}"
                         data-col="${c}"
                         value="${safe}"
-                        aria-label="${key}"
+                        autocomplete="off"
                     >
                 </td>
             `;
@@ -191,19 +142,60 @@ function renderSheet() {
 
     html += "</tbody>";
     table.innerHTML = html;
-    updateSelectedCell();
+    updateFormulaBar();
 }
 
-// Update formula bar
-function updateSelectedCell() {
+// Update selected cell information
+function updateFormulaBar() {
     const key = cellKey(selectedRow, selectedCol);
 
     document.getElementById("cellName").value = key;
     document.getElementById("formulaBar").value = data[key] ?? "";
 }
 
-// Refresh calculated values without replacing the active input
-function refreshCells() {
+// Select a cell
+document.getElementById("spreadsheet").addEventListener("focusin", e => {
+    if (e.target.tagName !== "INPUT") return;
+
+    selectedRow = Number(e.target.dataset.row);
+    selectedCol = Number(e.target.dataset.col);
+
+    updateFormulaBar();
+});
+
+// Enter data directly into cells
+document.getElementById("spreadsheet").addEventListener("input", e => {
+    if (e.target.tagName !== "INPUT") return;
+
+    selectedRow = Number(e.target.dataset.row);
+    selectedCol = Number(e.target.dataset.col);
+
+    const key = cellKey(selectedRow, selectedCol);
+
+    data[key] = e.target.value;
+
+    updateFormulaBar();
+    saveData();
+    updateCalculatedCells();
+});
+
+// Update formula bar
+document.getElementById("formulaBar").addEventListener("input", e => {
+    const key = cellKey(selectedRow, selectedCol);
+    data[key] = e.target.value;
+
+    const cell = document.querySelector(
+        `[data-row="${selectedRow}"][data-col="${selectedCol}"]`
+    );
+
+    if (cell) cell.value = e.target.value;
+
+    saveData();
+    updateCalculatedCells();
+});
+
+// Refresh formulas and graph without removing typed inputs
+function updateCalculatedCells() {
     document.querySelectorAll("#spreadsheet input").forEach(input => {
         const r = Number(input.dataset.row);
         const c = Number(input.dataset.col);
@@ -213,63 +205,22 @@ function refreshCells() {
         input.value = calculate(r, c);
     });
 
-    saveData();
     updateChart();
 }
 
-// Select a cell
-document.getElementById("spreadsheet").addEventListener("focusin", event => {
-    if (event.target.tagName !== "INPUT") return;
-
-    selectedRow = Number(event.target.dataset.row);
-    selectedCol = Number(event.target.dataset.col);
-
-    updateSelectedCell();
-});
-
-// Edit cells
-document.getElementById("spreadsheet").addEventListener("input", event => {
-    if (event.target.tagName !== "INPUT") return;
-
-    selectedRow = Number(event.target.dataset.row);
-    selectedCol = Number(event.target.dataset.col);
-
-    const key = cellKey(selectedRow, selectedCol);
-
-    data[key] = event.target.value;
-
-    updateSelectedCell();
-    refreshCells();
-});
-
-// Edit using formula bar
-document.getElementById("formulaBar").addEventListener("input", event => {
-    const key = cellKey(selectedRow, selectedCol);
-
-    data[key] = event.target.value;
-
-    const cell = document.querySelector(
-        `[data-row="${selectedRow}"][data-col="${selectedCol}"]`
-    );
-
-    if (cell) cell.value = event.target.value;
-
-    refreshCells();
-});
-
-// Add row
+// Add more rows
 function addRow() {
     rows++;
     renderSheet();
 }
 
-// Add column
+// Add more columns
 function addColumn() {
     cols++;
     renderSheet();
 }
 
-// Basic formatting
+// Format selected cell
 function formatCell(type) {
     const cell = document.querySelector(
         `[data-row="${selectedRow}"][data-col="${selectedCol}"]`
@@ -295,14 +246,9 @@ function formatCell(type) {
     if (["left", "center", "right"].includes(type)) {
         cell.style.textAlign = type;
     }
-
-    if (type === "color") {
-        cell.style.color =
-            cell.style.color === "red" ? "#222" : "red";
-    }
 }
 
-// Read a spreadsheet range such as A2:A6
+// Read a range such as A2:A10
 function readRange(range) {
     const match = range.trim().toUpperCase().match(
         /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/
@@ -311,18 +257,22 @@ function readRange(range) {
     if (!match) return null;
 
     const startCol = colNumber(match[1]);
-    const startRow = Number(match[2]) - 1;
     const endCol = colNumber(match[3]);
+    const startRow = Number(match[2]) - 1;
     const endRow = Number(match[4]) - 1;
+
+    if (
+        startCol >= cols || endCol >= cols ||
+        startRow < 0 || endRow < 0 ||
+        startRow >= rows || endRow >= rows
+    ) return null;
 
     const values = [];
 
     for (let r = Math.min(startRow, endRow);
          r <= Math.max(startRow, endRow); r++) {
-
         for (let c = Math.min(startCol, endCol);
              c <= Math.max(startCol, endCol); c++) {
-
             values.push(calculate(r, c));
         }
     }
@@ -330,119 +280,90 @@ function readRange(range) {
     return values;
 }
 
-// Create graph
+// Create graph from spreadsheet data
 function createChart() {
-    const labels = readRange(
-        document.getElementById("labelRange").value
-    );
-
-    const values = readRange(
-        document.getElementById("valueRange").value
-    );
+    const labels = readRange(document.getElementById("labelRange").value);
+    const values = readRange(document.getElementById("valueRange").value);
 
     if (!labels || !values || labels.length !== values.length) {
-        alert("Please enter valid ranges with the same number of cells.");
+        alert("Enter valid ranges with the same number of cells.");
         return;
     }
 
-    const validData = labels.map((label, index) => ({
+    const valid = labels.map((label, i) => ({
         label: String(label),
-        value: values[index]
+        value: values[i]
     })).filter(item =>
-        item.label !== "" &&
-        typeof item.value === "number"
+        item.label.trim() !== "" &&
+        typeof item.value === "number" &&
+        Number.isFinite(item.value)
     );
 
-    if (!validData.length) {
-        alert("No valid graph data found. Enter labels and numbers first.");
+    if (!valid.length) {
+        alert("Please enter product names and numeric sales data.");
         return;
     }
+
+    if (myChart) myChart.destroy();
 
     const type = document.getElementById("chartType").value;
 
-    if (myChart) {
-        myChart.destroy();
-    }
+    myChart = new Chart(document.getElementById("myChart"), {
+        type,
 
-    myChart = new Chart(
-        document.getElementById("myChart"),
-        {
-            type: type,
+        data: {
+            labels: valid.map(item => item.label),
+            datasets: [{
+                label: "Sales",
+                data: valid.map(item => item.value),
+                backgroundColor: [
+                    "#107c41", "#4285f4", "#fbbc04",
+                    "#ea4335", "#9b59b6", "#ff8c42",
+                    "#26a69a", "#795548"
+                ],
+                borderColor: "#107c41",
+                borderWidth: 2,
+                tension: 0.3
+            }]
+        },
 
-            data: {
-                labels: validData.map(item => item.label),
-
-                datasets: [{
-                    label: "Spreadsheet Data",
-                    data: validData.map(item => item.value),
-
-                    backgroundColor: [
-                        "#107c41",
-                        "#4285f4",
-                        "#fbbc04",
-                        "#ea4335",
-                        "#9b59b6",
-                        "#ff8c42",
-                        "#26a69a"
-                    ],
-
-                    borderColor: "#107c41",
-                    borderWidth: 2,
-                    tension: 0.3
-                }]
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: true }
             },
-
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-
-                plugins: {
-                    legend: {
-                        display: true
-                    }
-                },
-
-                scales: ["pie", "doughnut"].includes(type)
-                    ? {}
-                    : {
-                        y: {
-                            beginAtZero: true
-                        }
-                    }
-            }
+            scales: ["pie", "doughnut"].includes(type)
+                ? {}
+                : { y: { beginAtZero: true } }
         }
-    );
+    });
 }
 
-// Update existing graph after editing data
+// Update graph when data changes
 function updateChart() {
     if (!myChart) return;
 
-    const labels = readRange(
-        document.getElementById("labelRange").value
-    );
-
-    const values = readRange(
-        document.getElementById("valueRange").value
-    );
+    const labels = readRange(document.getElementById("labelRange").value);
+    const values = readRange(document.getElementById("valueRange").value);
 
     if (!labels || !values || labels.length !== values.length) return;
 
-    const validData = labels.map((label, index) => ({
+    const valid = labels.map((label, i) => ({
         label: String(label),
-        value: values[index]
+        value: values[i]
     })).filter(item =>
-        item.label !== "" &&
-        typeof item.value === "number"
+        item.label.trim() !== "" &&
+        typeof item.value === "number" &&
+        Number.isFinite(item.value)
     );
 
-    myChart.data.labels = validData.map(item => item.label);
-    myChart.data.datasets[0].data = validData.map(item => item.value);
-
+    myChart.data.labels = valid.map(item => item.label);
+    myChart.data.datasets[0].data = valid.map(item => item.value);
     myChart.update();
 }
 
-// Export spreadsheet as CSV
+// Export CSV
 function downloadCSV() {
     let lines = [];
 
@@ -451,35 +372,29 @@ function downloadCSV() {
 
         for (let c = 0; c < cols; c++) {
             const value = calculate(r, c);
-            line.push(
-                '"' + String(value).replace(/"/g, '""') + '"'
-            );
+            line.push('"' + String(value).replace(/"/g, '""') + '"');
         }
 
         lines.push(line.join(","));
     }
 
-    const blob = new Blob(
-        ["\uFEFF" + lines.join("\r\n")],
-        { type: "text/csv;charset=utf-8;" }
-    );
+    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], {
+        type: "text/csv;charset=utf-8;"
+    });
 
-    const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
 
     link.href = url;
-    link.download =
-        (document.getElementById("fileName").value || "Workbook") + ".csv";
-
+    link.download = "My-Workbook.csv";
     link.click();
+
     URL.revokeObjectURL(url);
 }
 
-// Start a new workbook
+// Create new workbook
 function newWorkbook() {
-    if (!confirm("Create a new workbook? Your current data will be cleared.")) {
-        return;
-    }
+    if (!confirm("Clear all spreadsheet data?")) return;
 
     data = {};
     rows = 50;
@@ -492,9 +407,7 @@ function newWorkbook() {
 
     saveData();
     renderSheet();
-
-    document.getElementById("status").textContent = "New workbook";
 }
 
-// Initialize
+// Start website
 renderSheet();
