@@ -1,74 +1,17 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Excel Spreadsheet</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
+<section class="chart-toolbar">
+    <h3>Insert Graph</h3>
 
-<header>
-    <div class="top">
-        <div class="excel-icon">X</div>
-        <span>Excel</span>
-        <input type="text" value="My Workbook" class="filename">
-        <span class="saved">Saved</span>
-    </div>
+    <select id="chartType">
+        <option value="bar">Bar Graph</option>
+        <option value="line">Line Graph</option>
+        <option value="pie">Pie Chart</option>
+        <option value="doughnut">Doughnut Chart</option>
+    </select>
 
-    <nav>
-        <button>File</button>
-        <button>Home</button>
-        <button>Insert</button>
-        <button>Layout</button>
-        <button>Formulas</button>
-        <button>Data</button>
-        <button>Review</button>
-        <button>View</button>
-    </nav>
-</header>
-
-<section class="ribbon">
-    <div class="ribbon-group">
-        <button onclick="format('bold')"><b>B</b></button>
-        <button onclick="format('italic')"><i>I</i></button>
-        <button onclick="format('underline')"><u>U</u></button>
-    </div>
-
-    <div class="ribbon-group">
-        <button onclick="format('left')">☰</button>
-        <button onclick="format('center')">☷</button>
-        <button onclick="format('right')">☰</button>
-    </div>
-
-    <div class="ribbon-group">
-        <button onclick="addRow()">Insert Row</button>
-        <button onclick="addColumn()">Insert Column</button>
-    </div>
-
-    <div class="ribbon-group">
-        <button onclick="downloadCSV()">Export CSV</button>
-    </div>
+    <button onclick="createChart()">Create Graph</button>
 </section>
 
-<section class="formula-bar">
-    <input id="cellName" value="A1" readonly>
-    <span>fx</span>
-    <input id="formulaBar" placeholder="Enter value or formula">
+<section class="chart-container">
+    <canvas id="myChart"></canvas>
 </section>
-
-<main>
-    <div class="sheet-container">
-        <table id="spreadsheet"></table>
-    </div>
-</main>
-
-<footer>
-    <button>＋</button>
-    <div class="sheet-tab">Sheet1</div>
-</footer>
-
-<script src="script.js"></script>
-</body>
-</html>
